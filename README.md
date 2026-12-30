@@ -26,11 +26,21 @@ The model calculates the time-varying boost duty cycle from the rectified input 
 
 $$D(t)=1-\frac{|v_{\mathrm{ac}}(t)|}{V_{\mathrm{dc}}}$$
 
-The source analytical sawtooth scale is
+For an ideal continuous-conduction boost branch under a quasi-static duty cycle, the inductor voltage during the charging interval is approximately $|v_{\mathrm{ac}}(t)|$. Integrating $\mathrm{d}i_L/\mathrm{d}t=v_L/L$ over the interval $D(t)/f_{\mathrm{sw}}$ gives the **physical peak-to-peak inductor ripple**:
 
-$$A(t)=\frac{|v_{\mathrm{ac}}(t)|D(t)}{L f_{\mathrm{sw}}}$$
+$$\Delta i_{L,\mathrm{pp}}(t)=\frac{|v_{\mathrm{ac}}(t)|D(t)}{L f_{\mathrm{sw}}}$$
 
-where $L$ is the branch inductance and $f_{\mathrm{sw}}$ is the switching frequency. The first current ripple uses a duty-modulated sawtooth. The second branch is evaluated with the time advance $\Delta t=\phi(t)/(360^\circ f_{\mathrm{sw}})$, and the two ripple components are summed.
+A centered unit sawtooth $s(\psi,D)$ with range $[-1,1]$ therefore represents the physical ripple when multiplied by $\Delta i_{L,\mathrm{pp}}(t)/2$.
+
+The Python comparison deliberately preserves the scaling used in the source analytical scripts, $A(t)=\Delta i_{L,\mathrm{pp}}(t)$, where
+
+$$r_1(t)=A(t)s(2\pi f_{\mathrm{sw}}t,D(t))$$
+
+$$r_2(t)=r_1(t+\Delta t),\qquad \Delta t=\frac{\phi(t)}{360^\circ f_{\mathrm{sw}}}$$
+
+$$r_{\mathrm{total}}(t)=r_1(t)+r_2(t)$$
+
+This convention produces a modeled branch peak-to-peak ripple of $2\Delta i_{L,\mathrm{pp}}$ at a fixed operating point. The reported ripple-only RMS, peak-to-peak values and FFT amplitudes accordingly use twice the ideal centered-sawtooth physical scale; dividing those values by two converts them to the ideal physical scale under the same assumptions. Relative comparisons between modulation strategies are insensitive to this common factor. The imposed fundamental current is independent of this ripple scaling.
 
 ```mermaid
 flowchart LR
@@ -42,7 +52,7 @@ flowchart LR
     E --> F[FFT and ripple metrics]
 ```
 
-The analytical model retains the original waveform amplitude convention, with the sawtooth ranging from $-A(t)$ to $+A(t)$. It therefore provides comparative model-based ripple values. Circuit-level switching behavior, transient zero-crossing distortion, and EMI compliance require switching-device models and experimental verification.
+The analytical waveform model is intended for comparative ripple and frequency-domain evaluation. Circuit-level switching behavior, transient zero-crossing distortion, and EMI compliance require switching-device models and experimental verification.
 
 ## Simulation results
 
@@ -66,7 +76,7 @@ The analytical model retains the original waveform amplitude convention, with th
 
 The left panels show the switching-period current envelopes over one line cycle, and the right panels show the detailed combined ripple near the AC voltage peak. Each column uses a shared vertical scale for comparing the three strategies.
 
-| Strategy | Phase range | Ripple RMS (A) | Peak-to-peak ripple (A) |
+| Strategy | Phase range | Modeled ripple RMS (A) | Modeled peak-to-peak ripple (A) |
 | --- | ---: | ---: | ---: |
 | 0° in-phase | 0° | 3.432 | 15.023 |
 | 180° interleaved | 180° | 0.841 | 3.851 |
