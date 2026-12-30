@@ -1,0 +1,12 @@
+{
+  "ac_rms": 120,
+  "dc_voltage": 400,
+  "line_frequency": 60,
+  "switching_frequency": 100000,
+  "inductance": 0.00026,
+  "current_peak": 20,
+  "current_phase_degrees": 30,
+  "modulation_index": 0.8,
+  "sample_interval": 2.5e-08,
+  "line_cycles": 3
+}
